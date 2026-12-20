@@ -1,0 +1,37 @@
+---
+name: offline-html-slides
+description: Create or revise a polished one-file HTML slide deck for offline presentation. Use for presentations requiring keyboard navigation, click-to-reveal steps, reusable layouts, or an approved company theme without npm, npx, or external runtime dependencies.
+---
+
+# Offline HTML slides
+
+Generate one working HTML file, not just an outline or a code snippet. Read [template.html](template.html) first and copy it to a new output file. Keep the original unchanged unless asked to update the template.
+
+## Workflow
+
+1. Use the user's sources and instructions. Identify audience, speaking time, language and desired outcome. Infer reasonable defaults rather than block unnecessarily. Flag unsupported facts; do not invent examples that look real, numbers, references or branding.
+2. Draft the sequence: hook, takeaway, evidence or example, and next step. Default to one main point per slide. Use a short assertion as each headline. If content is dense, split the slide rather than shrinking type.
+3. Replace the sample sections inside `<main id="deck">`. Keep `<section class="slide">` and its heading. Update the title, document language, accessible labels and control text to match the deck language. Use the existing title, comparison, staged reveal and closing layouts. For custom diagrams, use semantic HTML or inline SVG with an accessible text equivalent.
+4. Keep the presentation engine and styles intact unless the request requires a change. For branding, edit the tokens at the top of the CSS. Use only supplied or approved assets and brand specifications. Do not fetch a logo, invent the corporate color, or claim brand compliance. The default theme is intentionally neutral. Embed approved images as inline SVG or data URIs; include no external fonts, CDNs, remote scripts, telemetry, or network requests. Plain source hyperlinks may be included and only open if explicitly clicked.
+5. Animate only where timing supports the story. Add `data-reveal` to an item to reveal it on the next step. Preserve reduced-motion support. Keep the explicit controls and their keyboard equivalents. Treat any hidden material and embedded assets as part of the shared file, not private presenter notes.
+6. Run the required browser tests below for every new or revised deck and every template change. Also check reduced motion, narrow width, print preview, unresolved sample text, console errors and outbound requests.
+
+## Required browser tests
+
+Open the final HTML file directly in a browser, preferably offline. Test both **1366×768** and **1280×720** at 100% zoom. Use the browser viewport dimensions in CSS pixels. Repeat the following checks at each size.
+
+1. Navigate from the first slide to the last and back using the buttons, then repeat with the keyboard. Check every reveal in both directions, including transitions between slides. Verify the position indicator and disabled buttons at the first and last steps.
+2. Open the overview, select a slide, verify the jump, then reopen and dismiss the overview. Check all entries and the close button.
+3. At every step, all active slide content, revealed items and controls must fit fully within the viewport. The overview must also fit when open. Fail the test if anything is clipped or requires horizontal or vertical scrolling, including inside the dialog. Check visibility before interacting so automatic scrolling cannot mask a failure.
+
+Fix any failure and rerun both sizes. Report the result for each size. If browser access is unavailable, mark the tests as unverified and describe any static checks. Only report a pass after both browser tests succeed.
+
+## Install without a terminal
+
+In a VS Code workspace using the Copilot harness, place these two files in `.github/skills/offline-html-slides/`. Open the workspace root and try `/offline-html-slides` in agent chat. Discovery depends on the active harness and workspace configuration. See the [VS Code Agent Skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference).
+
+If this skill does not appear, open or attach both files directly in chat. Select the model available to you (for example GPT 6.3) and paste:
+
+> Read SKILL.md and template.html. Create presentation.html for a 12-minute talk on [topic], for [audience], in [language]. Use [source material]. Include one example revealed on click. Do not change the template or install anything. Return the HTML file and report what you verified.
+
+No package install is needed. The finished deck runs offline; the AI-assisted authoring step depends on your configured model and workplace policies.
