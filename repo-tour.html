@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en" data-theme="swiss">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From repository to offline slides · present</title>
+<style>
+/* Theme: replace only with approved brand values. */
+:root{--ink:#17243a;--muted:#465770;--paper:#fbfaf7;--stage:#162036;--accent:#004d47;--tint:#d9eee8;--line:#cbd6d8;--font:system-ui,-apple-system,"Segoe UI",sans-serif}
+/* The brand theme inherits neutral values until approved overrides are supplied. */
+:root[data-theme="brand"]{ /* Insert approved values here. */ }
+:root[data-theme="swiss"]{--ink:#131313;--paper:white;--accent:#ad2115;--tint:#ffede8;--stage:#272727;--muted:#474747}
+:root[data-theme="dark"]{--ink:#ecf6ff;--muted:#c0d0e6;--accent:#7de4cd;--paper:#132237;--tint:#17394a;--stage:#080f1c;--line:#536d84}
+:root[data-theme="editorial"]{--font:Georgia,serif;--ink:#35231d;--muted:#695049;--accent:#87381a;--paper:#fffaf0;--stage:#35231d;--tint:#f5e5ce}
+*{box-sizing:border-box}
+dialog [hidden]{display:none!important}
+a{color:var(--accent)}
+body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.45 var(--font)}
+main{width:min(96%,82rem);margin:1rem auto}
+.slide{aspect-ratio:16/9;min-height:32rem;position:relative;display:flex;flex-direction:column;justify-content:center;gap:clamp(.65rem,1.8vw,1.7rem);overflow-wrap:anywhere;padding:clamp(1.35rem,5vw,5rem);background:var(--paper);border-radius:1rem;margin-block-end:1rem}
+.slide:focus{outline:none}.slide:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.slide[hidden],.controls[hidden]{display:none}
+.slide.is-entering{animation:appear .24s ease-out}
+.slide h1,.slide h2,.slide h3,.slide p{margin:0}
+.slide h1,.slide h2{line-height:1.04;letter-spacing:-.043em;font-size:clamp(2rem,4.7vw,4.7rem);max-width:23ch}
+.slide h3{line-height:1.18;font-size:clamp(1.14rem,2vw,2rem)}
+.lead{font-size:clamp(1.12rem,2.1vw,2rem);max-width:45ch;color:var(--muted)}
+.kicker{font-size:.87rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.hero{background:var(--tint) radial-gradient(ellipse at 100% 100%,color-mix(in srgb,var(--accent) 26%,var(--tint)),transparent 58%)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:.7rem;padding:clamp(.8rem,2.25vw,1.8rem);display:grid;gap:.45rem}
+.card p,.steps{font-size:clamp(1rem,1.75vw,1.55rem)}
+.steps{padding-left:1.45em;margin:0;display:grid;gap:1rem}
+[data-theme="swiss"] .slide{border-radius:0;border-top:.55rem solid var(--accent)}
+[data-theme="swiss"] .hero{background:var(--paper)}
+[data-theme="editorial"] .kicker{font-family:system-ui,sans-serif}
+.divider,.statement{background:var(--accent);color:var(--paper)}
+.divider .kicker,.statement .lead{color:inherit}
+.summary{display:grid;grid-template-columns:auto 1fr;gap:.8em 1.4em;font-size:clamp(1rem,2vw,1.65rem)}
+.summary dt{font-weight:bold;color:var(--accent)}
+.summary dd{margin:0}
+.flow,.timeline{display:flex;list-style:none;padding:0;gap:2.5rem;font-size:clamp(1rem,1.8vw,1.6rem)}
+.flow li,.timeline li{flex:1;position:relative;padding:.75em;background:var(--tint)}
+.flow li+li::before{content:"→";position:absolute;left:-2rem;color:var(--accent)}
+.timeline li{border-top:.25rem solid var(--accent);background:none}
+.timeline strong{display:block;color:var(--accent)}
+.diagram{width:100%;max-height:30vh;color:var(--ink)}
+.bars{display:grid;gap:1em;font-size:clamp(1rem,1.8vw,1.5rem)}
+.bars div::after{content:"";display:block;width:var(--value);height:.55em;background:var(--accent)}
+.matrix{border-collapse:collapse;table-layout:fixed;font-size:clamp(1rem,1.7vw,1.5rem)}
+.matrix th,.matrix td{text-align:left;padding:.6em;border-bottom:1px solid var(--line)}
+.matrix thead{background:var(--tint)}
+.slide pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(1rem,2vw,1.6rem)}
+.slide mark{background:var(--tint);color:var(--accent);font-weight:bold}
+.js .slide [data-reveal]:not(.is-revealed){visibility:hidden}
+.js .slide [data-reveal].is-revealed{animation:appear .23s ease-out}
+.controls{width:min(96%,82rem);margin:0 auto 1rem;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.6rem;color:#fff}
+button{font:inherit;background:var(--paper);color:var(--ink);border:1px solid transparent;border-radius:.5rem;padding:.5rem .85rem;cursor:pointer;min-height:2.65rem}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:3px solid #80ebe0;outline-offset:3px}
+#position{min-width:8rem;text-align:center;font-variant-numeric:tabular-nums}
+dialog{border:0;border-radius:1rem;padding:1.5rem;width:min(33rem,92vw);max-height:90dvh;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#07101bd9}
+dialog h2{margin:0 0 .6rem}
+dialog button:focus-visible{outline-color:var(--accent)}
+dialog button[aria-current="true"]{background:var(--accent);color:var(--paper)}
+dialog form,.pager,.jump{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+dialog form{justify-content:space-between}
+dialog form button,#help button{border-color:var(--line)}
+.jump input{width:5rem;font:inherit;padding:.45rem}
+#help p{line-height:1.75}
+#help kbd{font-weight:bold}
+#help .jump{margin-bottom:1rem}
+#status{color:var(--accent)}
+#toc-list li{min-width:0}
+dialog ol{padding-left:1.35rem}
+dialog li button{overflow-wrap:anywhere;text-align:left;margin:.15rem 0;background:var(--tint)}
+@media screen and (min-width:1024px){
+  #toc.wide{width:min(94vw,82rem);max-height:94dvh;padding:1.25rem}
+  #toc.wide ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem 2.5rem;padding-left:1.75rem}
+  #toc.wide li button{width:100%;height:100%;margin:0;line-height:1.3;overflow-wrap:anywhere}
+}
+@keyframes appear{from{opacity:0;transform:translateY(.25rem)}to{opacity:1;transform:none}}
+@media screen and (min-width:641px){
+  /* Reserve three margins and one control row before sizing the 16:9 slide. */
+  .js main{max-width:calc((max(32rem, 100dvh - 3rem - 2.65rem)) * 16 / 9)}
+}
+@media screen and (max-width:640px){
+  .flow,.timeline{flex-direction:column;gap:1.6rem}
+  .flow li+li::before{content:"↓";top:-1.55rem;left:1rem}
+  .summary{grid-template-columns:1fr;gap:.4em}
+  .matrix th,.matrix td{padding:.25em}
+  dialog{padding:1rem}
+  .controls{gap:.35rem}
+  button{padding:.4rem .55rem}
+  #position{min-width:6rem}
+.slide{aspect-ratio:auto;min-height:25rem;justify-content:flex-start}.split{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.slide.is-entering,.js .slide [data-reveal].is-revealed{animation:none}}
+@page{size:landscape;margin:10mm}
+@media print{body{background:#fff}main{width:auto;margin:0}.slide,.slide[hidden]{display:flex;break-inside:avoid;break-after:page;min-height:0;aspect-ratio:16/9;margin:0;border-radius:0;padding:7%;print-color-adjust:exact}.slide:last-child{break-after:auto}.controls,dialog{display:none!important}.js .slide [data-reveal]{visibility:visible!important}.slide,.slide [data-reveal]{animation:none!important}}
+.slide h2{max-width:100%;font-size:clamp(2rem,4vw,4rem)}
+.slide h1{font-size:clamp(3rem,6.6vw,6.6rem);max-width:11.5ch}
+.cover .lead{max-width:32ch}
+.stack{position:absolute;right:10%;width:26%;aspect-ratio:1.45;display:grid;place-items:center;background:var(--accent);color:white;font:bold 7vw monospace;box-shadow:1vw -1vw white,1.15vw -1.15vw var(--accent),2.1vw -2.1vw white,2.25vw -2.25vw var(--accent)}
+.slide pre{margin:0;background:var(--ink);color:white;padding:1em;line-height:1.6}
+.slide .summary{margin:0;border-top:2px solid;padding-top:1em}
+.slide blockquote{margin:0;padding-left:1em;border-left:.16em solid var(--accent);font-size:clamp(1.3rem,2.45vw,2.35rem);max-width:49ch}
+.slide .map{width:100%;height:auto}
+.slide .mobile-map{display:none}
+.slide .answer{color:var(--accent);font-weight:700}
+@media screen and (max-width:800px){.stack,.slide .map{display:none}.slide .mobile-map{display:block}}
+@media print{.slide{padding:5%;gap:1rem}.slide h1{font-size:5.7vw}.slide h2{font-size:4vw}.slide .summary,.slide pre,.lead{font-size:2vw}}
+</style>
+</head>
+<body>
+<main id="deck" aria-label="Repository tour">
+  <section class="slide hero cover" data-seconds="25" data-notes="Ask what you would need on a borrowed laptop to give this talk. Open the local HTML file in a browser.">
+    <p class="kicker">present / Offline HTML Slides v2</p>
+    <h1>From repository to offline slides</h1>
+    <p class="lead">This entire talk fits in one HTML file, including the diagram and speaker notes.</p>
+    <div class="stack" aria-hidden="true">&lt;/&gt;</div>
+  </section>
+  <section class="slide" data-seconds="40" data-notes="Find the skill in .agents/skills/offline-html-slides/. The separate demo.html at the project root showcases all twelve layouts.">
+    <p class="kicker">Inside the repository</p>
+    <h2>What does the agent reuse?</h2>
+    <dl class="summary">
+      <dt><code>SKILL.md</code></dt><dd>Instructions for planning the talk, creating a file and checking it in a browser.</dd>
+      <dt><code>references/</code></dt><dd>Guides to storytelling, layouts, themes, diagrams and browser tests.</dd>
+      <dt><code>template.html</code></dt><dd>A working deck. The agent copies it and replaces the sample slides.</dd>
+    </dl>
+  </section>
+  <section class="slide" data-seconds="60" data-notes="Trace the arrow across the dashed line. The agent may need a connection while writing. Once saved, this file can move to another machine without the skill folder. Press P to show how the second window follows along.">
+    <p class="kicker">Architecture</p>
+    <h2>Where does the AI’s work end?</h2>
+    <svg class="map" viewBox="0 0 1040 274" role="img" aria-label="The agent reads the brief, repository sources and skill, then writes a standalone HTML file. The file runs locally in the audience window, which synchronizes an optional presenter window.">
+      <defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#ad2115" d="M0 0L6 3L0 6Z"/></marker></defs>
+      <path d="M506 0V274" stroke="#777" stroke-dasharray="5 6"/>
+      <g fill="#ad2115" font-weight="700" font-size="18"><text x="0" y="21">AUTHORING</text><text x="543" y="21">OFFLINE PLAYBACK</text></g>
+      <g fill="#ffede8"><rect y="52" width="203" height="88"/><rect y="174" width="203" height="88"/><rect x="296" y="111" width="157" height="92"/><rect x="839" y="52" width="200" height="88"/><rect x="839" y="174" width="200" height="88"/></g>
+      <rect x="560" y="111" width="167" height="92" fill="#ad2115"/>
+      <g stroke="#ad2115" stroke-width="2.5" marker-end="url(#tip)" fill="none">
+        <path d="M203 96H247V133H296"/><path d="M203 218H247V181H296"/><path d="M453 157H560"/><path d="M727 157H777V96H839"/><path d="M912 140V174"/>
+      </g>
+      <g text-anchor="middle" font-size="21" fill="currentColor">
+        <text x="101" y="89">Brief and</text><text x="101" y="115">repo sources</text>
+        <text x="101" y="211">Skill and</text><text x="101" y="237">template</text>
+        <text x="374" y="150">Codex or</text><text x="374" y="176">Copilot</text>
+        <text x="643" y="150" fill="white" font-weight="bold">HTML file</text><text x="643" y="177" fill="white" font-size="17">CSS + JavaScript</text>
+        <text x="939" y="89">Audience</text><text x="939" y="115">window</text>
+        <text x="939" y="211">Presenter</text><text x="939" y="237">window</text>
+        <g font-size="17"><text x="249" y="83">guide</text><text x="249" y="243">guide</text><text x="506" y="146" stroke="white" stroke-width="6" paint-order="stroke">writes</text><text x="777" y="81">renders in</text><text x="947" y="162">syncs</text></g>
+      </g>
+    </svg>
+    <p class="mobile-map">Codex or Copilot reads your brief, repo and skill, then writes one HTML file. It runs in the audience window and syncs an optional presenter window.</p>
+    <p class="lead">The browser handles every click offline.</p>
+  </section>
+  <section class="slide" data-seconds="50" data-notes="Ask for a prediction before advancing. Press Right twice, then Left once to hide the second answer. The counter tracks the reveal step separately from the slide number.">
+    <p class="kicker">Live demo / template.html</p>
+    <h2>What happens when you press →?</h2>
+    <pre><code>if (step &lt; fragments[slide].length) { step++; render(); }
+else if (slide &lt; slides.length - 1) go(slide + 1);</code></pre>
+    <p class="lead" data-reveal><strong class="answer">First press.</strong> The browser shows this paragraph because it carries <code>data-reveal</code>.</p>
+    <p class="lead" data-reveal><strong class="answer">Second press.</strong> This is the last reveal. One more press advances to the next slide.</p>
+  </section>
+  <section class="slide" data-seconds="45" data-notes="Copy the full folder from .agents/skills/ in present. Keep the references and template beside SKILL.md. If discovery fails, open the target root in a fresh chat and attach the files directly.">
+    <p class="kicker">Another repository / Setup</p>
+    <h2>Copy the skill into the target repo</h2>
+    <p class="lead">Put the whole <code>offline-html-slides</code> folder in the location your editor uses.</p>
+    <table class="matrix">
+      <thead><tr><th scope="col">VS Code tool</th><th scope="col">Parent folder</th><th scope="col">Chat command</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Codex extension</th><td><code>.agents/skills/</code></td><td><code>$offline-html-slides</code></td></tr>
+        <tr><th scope="row">Copilot Chat</th><td><code>.github/skills/</code></td><td><code>/offline-html-slides</code></td></tr>
+      </tbody>
+    </table>
+    <p>Open the target repo at its root and start a fresh chat.</p>
+  </section>
+  <section class="slide" data-seconds="45" data-notes="Paste this after the skill command. Substitute the actual entry point and test paths if you know them. Ask the agent to flag missing evidence.">
+    <p class="kicker">Another repository / Example brief</p>
+    <h2>Give the agent one flow to trace</h2>
+    <blockquote>“Create <strong>onboarding.html</strong> for a five-minute talk for new engineers. Use the README, source code and tests to trace one request from entry to response. Draw the components and label each call. Reveal one failure case. Flag anything you can’t verify.”</blockquote>
+    <p class="lead">Choose a flow your audience will need to change or debug.</p>
+  </section>
+  <section class="slide statement" data-seconds="35" data-notes="Check the arrows against the code. Use O to jump back to the diagram. Share only the audience window during the talk. Anyone with the file can read the notes.">
+    <p class="kicker" style="color:inherit">Rehearsal</p>
+    <h2>Can you give the talk offline?</h2>
+    <ol class="steps">
+      <li>Open the saved file offline. Compare the diagram with the source.</li>
+      <li>Try every reveal and the overview at 1366×768 and 1280×720.</li>
+      <li>Press <strong>P</strong> to rehearse. Remove sensitive notes before sharing the file.</li>
+    </ol>
+  </section>
+</main>
+<nav class="controls" aria-label="Slide controls" hidden>
+  <button type="button" id="prev" title="Left arrow">← Back</button>
+  <output id="position" aria-live="polite" aria-atomic="true"></output>
+  <button type="button" id="next" title="Right arrow or Space">Next →</button>
+  <button type="button" id="open-toc">Overview</button>
+  <button type="button" id="tools">Tools</button>
+</nav>
+<dialog id="toc" aria-labelledby="toc-title">
+  <h2 id="toc-title">Slide overview</h2>
+  <ol id="toc-list"></ol>
+  <form method="dialog">
+    <div class="pager" hidden>
+      <button type="button" id="earlier" aria-label="Previous page">←</button>
+      <span id="page" aria-live="polite"></span>
+      <button type="button" id="later" aria-label="Next page">→</button>
+    </div>
+    <button>Close</button>
+  </form>
+</dialog>
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title">Tools and keyboard shortcuts</h2>
+  <p><kbd>← →</kbd> Previous or next step<br>
+    <kbd>Space</kbd> Next · <kbd>Home / End</kbd> First / last slide<br>
+    <kbd>O</kbd> Overview · <kbd>G</kbd> Slide number · <kbd>H</kbd> Help<br>
+    <kbd>F</kbd> Fullscreen · <kbd>P</kbd> Presenter view · <kbd>Esc</kbd> Close</p>
+  <form id="jump" class="jump">
+    <label for="number">Slide</label><input id="number" type="number" required min="1" step="1">
+    <button>Open</button>
+  </form>
+  <button id="full">Fullscreen</button>
+  <button id="present">Presenter view</button>
+  <p id="status" role="status"></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<template id="speaker">
+  <h1>Presenter view</h1>
+  <p id="clock"></p>
+  <button id="pause">Pause</button> <button id="reset">Restart</button>
+  <h2 id="current"></h2>
+  <p id="notes"></p>
+  <p id="upcoming"></p>
+  <button id="before">← Back</button> <button id="after">Next →</button>
+</template>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('#deck > .slide')];
+  if (!slides.length) return;
+  const byId = id => document.getElementById(id);
+  const prev = byId('prev'), next = byId('next'), toc = byId('toc'), openToc = byId('open-toc');
+  const fragments = slides.map(slide => [...slide.querySelectorAll('[data-reveal]')]);
+  let slide = 0, step = 0, rendered = -1;
+  slides.forEach((section, i) => {
+    section.tabIndex = -1;
+    const jump = document.createElement('button');
+    jump.type = 'button';
+    jump.textContent = section.querySelector('h1,h2')?.textContent.trim() || String(i + 1);
+    jump.addEventListener('click', () => { toc.close(); go(i); });
+    const row = document.createElement('li');
+    row.append(jump);
+    byId('toc-list').append(row);
+  });
+  const jumps = [...byId('toc-list').querySelectorAll('button')];
+  function render(focusSlide = false) {
+    const changed = rendered !== slide;
+    slides.forEach((section, i) => {
+      section.hidden = i !== slide;
+      section.classList.toggle('is-entering', i === slide && changed);
+      jumps[i].setAttribute('aria-current', i === slide ? 'true' : 'false');
+      fragments[i].forEach((item, j) => {
+        const shown = i === slide && j < step;
+        item.classList.toggle('is-revealed', shown);
+        item.inert = !shown;
+      });
+    });
+    byId('position').value = (slide + 1) + ' / ' + slides.length + (fragments[slide].length ? ' · ' + step + '/' + fragments[slide].length : '');
+    prev.disabled = slide === 0 && step === 0;
+    next.disabled = slide === slides.length - 1 && step === fragments[slide].length;
+    updateSpeaker();
+    if (changed) {
+      rendered = slide;
+      window.scrollTo(0, 0);
+      if (focusSlide) slides[slide].focus({preventScroll:true});
+    }
+  }
+  function go(i, end = false) {
+    slide = i;
+    step = end ? fragments[i].length : 0;
+    render(true);
+  }
+  function forward() {
+    if (step < fragments[slide].length) { step++; render(); }
+    else if (slide < slides.length - 1) go(slide + 1);
+  }
+  function back() {
+    if (step > 0) { step--; render(); }
+    else if (slide > 0) go(slide - 1, true);
+  }
+  prev.addEventListener('click', back);
+  next.addEventListener('click', forward);
+  // Measure complete pages including the footer. Never truncate a title.
+  const list = byId('toc-list'), pager = toc.querySelector('.pager');
+  const rows = [...list.children];
+  let pageSize = 15, page = 0;
+  function showPage(index) {
+    page = index;
+    const start = index * pageSize;
+    list.start = start + 1;
+    list.replaceChildren(...rows.slice(start, start + pageSize));
+    pager.hidden = pageSize >= rows.length;
+    byId('earlier').disabled = index === 0;
+    byId('later').disabled = start + pageSize >= rows.length;
+    byId('page').textContent = (index + 1) + ' / ' + Math.ceil(rows.length / pageSize);
+  }
+  toc.classList.toggle('wide', rows.length >= 6);
+  function fitOverview() {
+    pageSize = Math.min(rows.length, 15);
+    while (pageSize > 1) {
+      let fits = true;
+      for (let start = 0; start < rows.length; start += pageSize) {
+        showPage(start / pageSize);
+        if (toc.scrollHeight > toc.clientHeight || toc.scrollWidth > toc.clientWidth) {
+          fits = false;
+          break;
+        }
+      }
+      if (fits) break;
+      pageSize--;
+    }
+    showPage(Math.floor(slide / pageSize));
+    toc.scrollTop = 0;
+    jumps[slide].focus({preventScroll:true});
+  }
+  function overview() {
+    list.replaceChildren();
+    toc.showModal();
+    fitOverview();
+  }
+  openToc.addEventListener('click', overview);
+  window.addEventListener('resize', () => { if (toc.open) fitOverview(); });
+  function turnPage(delta) {
+    if (page + delta < 0 || (page + delta) * pageSize >= rows.length) return;
+    showPage(page + delta);
+    jumps[page * pageSize].focus({preventScroll:true});
+  }
+  byId('earlier').onclick = () => turnPage(-1);
+  byId('later').onclick = () => turnPage(1);
+  toc.onkeydown = ev => {
+    if (ev.key === 'PageDown' || ev.key === 'PageUp') {
+      ev.preventDefault();
+      turnPage(ev.key === 'PageDown' ? 1 : -1);
+    }
+  };
+
+  const help = byId('help'), number = byId('number');
+  number.max = slides.length;
+  function showTools() {
+    byId('status').textContent = '';
+    number.value = slide + 1;
+    help.showModal();
+  }
+  function jumpToNumber() { showTools(); number.focus(); number.select(); }
+  byId('tools').onclick = showTools;
+  byId('jump').onsubmit = ev => {
+    ev.preventDefault();
+    help.close();
+    go(number.valueAsNumber - 1);
+  };
+  function report(message) {
+    if (!help.open) showTools();
+    byId('status').textContent = message;
+  }
+  async function fullscreen() {
+    try {
+      help.close();
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { report('Fullscreen is unavailable in this browser.'); }
+  }
+  byId('full').onclick = fullscreen;
+
+  // Separate, local rehearsal window. Notes are part of the shared file.
+  let speaker, timer, started, elapsed = 0, running = false;
+  const planned = slides.reduce((sum, s) => sum + (Number(s.dataset.seconds) || 0), 0);
+  function time(seconds) {
+    return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+  }
+  function updateClock() {
+    if (!speaker || speaker.closed) { clearInterval(timer); return; }
+    const el = id => speaker.document.getElementById(id);
+    const seconds = elapsed + (running ? (performance.now() - started) / 1000 : 0);
+    el('clock').textContent = 'Elapsed ' + time(seconds) + (planned ? ' · Plan ' + time(planned) : '');
+  }
+  function updateSpeaker() {
+    if (!speaker || speaker.closed) return;
+    updateClock();
+    const el = id => speaker.document.getElementById(id);
+    el('pause').textContent = running ? 'Pause' : 'Resume';
+    el('current').textContent = byId('position').value + ' — ' + jumps[slide].textContent;
+    el('notes').textContent = (slides[slide].dataset.seconds ? 'Plan ' + time(+slides[slide].dataset.seconds) + ' · ' : '') +
+      (slides[slide].dataset.notes || '');
+    el('upcoming').textContent = step < fragments[slide].length ? 'Next reveal: ' +
+      fragments[slide][step].textContent : 'Up next: ' + (jumps[slide + 1]?.textContent || 'End');
+    el('before').disabled = prev.disabled;
+    el('after').disabled = next.disabled;
+  }
+  function present() {
+    if (speaker && !speaker.closed) { help.close(); speaker.focus(); return; }
+    speaker = window.open('', '_blank', 'popup,width=760,height=620');
+    if (!speaker) { report('Allow popups for this file to open presenter view.'); return; }
+    help.close();
+    const doc = speaker.document;
+    speaker.addEventListener('pagehide', () => {
+      clearInterval(timer);
+      speaker = null;
+    }, {once:true});
+    doc.title = 'Presenter view';
+    doc.documentElement.lang = document.documentElement.lang;
+    doc.body.style.cssText = 'font:20px/1.45 system-ui;padding:1rem;overflow-wrap:anywhere';
+    doc.body.append(doc.importNode(byId('speaker').content, true));
+    doc.getElementById('before').onclick = back;
+    doc.getElementById('after').onclick = forward;
+    doc.onkeydown = ev => {
+      if (ev.key === 'ArrowRight') forward();
+      if (ev.key === 'ArrowLeft') back();
+    };
+    doc.getElementById('pause').onclick = () => {
+      if (running) elapsed += (performance.now() - started) / 1000;
+      else started = performance.now();
+      running = !running;
+      updateSpeaker();
+    };
+    function restart() {
+      elapsed = 0;
+      started = performance.now();
+      running = true;
+      updateSpeaker();
+    }
+    doc.getElementById('reset').onclick = restart;
+    restart();
+    clearInterval(timer);
+    timer = setInterval(updateClock, 1000);
+  }
+  byId('present').onclick = present;
+  window.addEventListener('pagehide', () => speaker?.close());
+
+  let touch;
+  byId('deck').addEventListener('touchstart', ev => {
+    touch = ev.touches.length === 1 && !ev.target.closest('a,button,input,textarea,select') ? ev.touches[0] : null;
+  }, {passive:true});
+  byId('deck').addEventListener('touchend', ev => {
+    if (!touch || ev.touches.length || window.visualViewport?.scale > 1) return;
+    const dx = ev.changedTouches[0].clientX - touch.clientX;
+    const dy = ev.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > Math.max(60, Math.abs(dy) * 2)) dx < 0 ? forward() : back();
+    touch = null;
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.defaultPrevented || ev.altKey || ev.metaKey || ev.ctrlKey || toc.open || help.open ||
+        ev.target.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+    if (ev.code === 'Space' && ev.target.closest?.('button,a,summary')) return;
+    const actions = {KeyO:overview, KeyH:showTools, KeyG:jumpToNumber, KeyF:fullscreen, KeyP:present,
+      ArrowRight:forward, PageDown:forward, Space:forward, ArrowLeft:back, PageUp:back, Home:() => go(0), End:() => go(slides.length - 1, true)};
+    if (!Object.hasOwn(actions, ev.code)) return;
+    ev.preventDefault();
+    actions[ev.code]();
+  });
+  document.documentElement.classList.add('js');
+  document.querySelector('.controls').hidden = false;
+  render();
+})();
+</script>
+</body>
+</html>

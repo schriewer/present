@@ -11,6 +11,10 @@ Generate one working HTML file, not just an outline or a code snippet. Read [tem
 
 Use [storytelling](references/storytelling.md) to turn the brief into an argument, map the sources to slides and budget speaking time. Follow its conversion guidance for supplied PowerPoint files. Keep the storyboard as working material unless requested. If the user asks for visual options, use the three-preview process in [themes](references/themes.md).
 
+## Saved brand kits
+
+When the brief specifies a saved brand kit, follow the [kit guide](../prepare-brand-kit/references/kit.md#using-a-saved-kit) before styling the output. If the guide is absent in a standalone installation, read the selected kit's BRAND.md and brand.css, embed approved assets and record the kit ID and revision. Ask which kit if the request is ambiguous. Preserve the neutral default for unbranded briefs.
+
 ## Workflow
 
 1. Use the user's sources and instructions. Identify audience, speaking time, language and desired outcome. Infer reasonable defaults rather than block unnecessarily. Flag unsupported facts; do not invent examples that look real, numbers, references or branding.
@@ -38,7 +42,7 @@ Fix any failure and rerun both sizes. Report the result for each size. If browse
 
 ## Install without a terminal
 
-In a VS Code workspace using the Copilot harness, copy the contents of this skill folder, including references/, into `.github/skills/offline-html-slides/`. Open the workspace root and try `/offline-html-slides` in agent chat. Discovery depends on the active harness and workspace configuration. See the [VS Code Agent Skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference).
+Open the repository root. Choose `$offline-html-slides` in Codex or `/offline-html-slides` in Claude Code or GitHub Copilot. When moving the workflow to another project, keep the complete skill folders in `.agents/skills/` and preserve the matching Claude Code links in `.claude/skills/`.
 
 If this skill does not appear, open or attach the skill, template and relevant guides directly in chat. Select the model available to you and paste:
 

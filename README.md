@@ -1,8 +1,12 @@
 # Offline HTML Slides v2
 
-Turn a brief and source material into **one self-contained HTML presentation** with GitHub Copilot or Codex in VS Code. Open the finished file in a browser to present, rehearse or print. It needs no server, package installation, CDN or network connection. AI-assisted authoring uses your configured account and may require internet access.
+Turn a brief and source material into **one self-contained HTML presentation** with Codex, Claude Code or GitHub Copilot. Open the finished file in a browser to present, rehearse or print. It needs no server, package installation, CDN or network connection. AI-assisted authoring uses your configured account and may require internet access.
 
 ## Try the demo
+
+Open [Inside an offline slide deck](architecture.html) for a four-minute architecture walkthrough. Press **→** to trace how the agent creates the file, how the browser handles reveals and how the presenter window stays in sync. Press **←** to undo one step.
+
+For a five-minute developer walkthrough, open [From repository to offline slides](repo-tour.html). Slide 3 diagrams the architecture, slide 4 demonstrates the reveal code, and slides 5–6 show how to use the skill in another repository.
 
 [**Five minutes, one file**](demo.html) is a 16-slide tour of all 12 layouts. On GitHub, download the raw file and open it in a browser. If you already have the repository, double-click `demo.html`.
 
@@ -10,33 +14,50 @@ Turn a brief and source material into **one self-contained HTML presentation** w
 - Press **P** to rehearse with speaker notes, a timer and a preview of the next step. Allow the popup if prompted.
 - Press **O**, then **Page Down** to see the last overview page. Choose a slide or press **Esc** to return.
 
-## Install in VS Code
+## Get started with any agent
 
-Use **Git: Clone** in the Command Palette and enter `https://github.com/schriewer/present.git`, or download and extract the repository ZIP from GitHub. You need access to the private repository. Open the project folder in VS Code.
+Clone the repository with Git so the relative symbolic links survive checkout. You need access to the private repository. In VS Code you can use **Git: Clone** or run these commands in a terminal.
 
-The skill is the entire [offline-html-slides folder](.agents/skills/offline-html-slides). When copying it, keep [SKILL.md](.agents/skills/offline-html-slides/SKILL.md), [template.html](.agents/skills/offline-html-slides/template.html) and [references/](.agents/skills/offline-html-slides/references) together. The destination paths below are relative to the project root where you want to create slides.
+```sh
+git clone https://github.com/schriewer/present.git
+cd present
+```
 
-### GitHub Copilot Chat
+Open the repository root in your preferred agent and sign in. Try the command in the last column to start a brand kit. The agent will ask for the name and source material.
 
-1. [Sign in to GitHub Copilot](https://code.visualstudio.com/docs/setup/copilot) in VS Code using the account with Copilot access.
-2. In Explorer, create `.github/skills/` in the target project if needed. Copy the entire `offline-html-slides` folder into it. Check that the instructions are at `.github/skills/offline-html-slides/SKILL.md`.
-3. Start a new Copilot agent chat. Type `/`, select `offline-html-slides` and add your brief.
+| Agent | Where to find the skills | First command |
+|---|---|---|
+| [Codex](https://developers.openai.com/codex/skills/) | Type `$` in the IDE extension or use `/skills` in the CLI | `$prepare-brand-kit` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | Start `claude` in the repository and check `/skills` | `/prepare-brand-kit` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) | Open an agent chat in VS Code and type `/` | `/prepare-brand-kit` |
 
-### OpenAI Codex extension
+### One shared set of skills
 
-1. Install the [Codex IDE extension](https://developers.openai.com/codex/ide/) in VS Code, open its sidebar and sign in.
-2. If you opened this repository, the skill is already in place. For another project, copy the folder to `.agents/skills/offline-html-slides/`.
-3. Start a new Codex chat in the project. Type `$` and select `offline-html-slides`, or use `/skills` to find it. Add your brief after the skill name. See [Codex skill discovery](https://developers.openai.com/codex/skills/).
+Edit only [`.agents/skills/`](.agents/skills/). Codex and GitHub Copilot support this directory directly. Each entry under [`.claude/skills/`](.claude/skills/) is a relative symbolic link to the corresponding skill. All three use the same instructions, templates, references and project brand kits. No separate `.github/skills/` copy is needed.
 
-**Using both agents in VS Code’s built-in Chat?** The [VS Code Agent Skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) documents support for `.github/skills/` in both Copilot and the built-in Codex integration. One copy there is enough for that setup. The separate OpenAI extension uses the `.agents/skills/` path above.
+- **Reuse in another repository.** Copy the five complete skill folders under `.agents/skills/` and the matching links under `.claude/skills/`, preserving the relative paths. Merge with any existing skills. Keep the sibling folders together because the skills share guides.
+- **Add a skill.** Create `.agents/skills/<name>/SKILL.md` and add a matching link. For example, from the project root run `ln -s ../../.agents/skills/my-skill .claude/skills/my-skill`. Include both in Git.
+- **Troubleshoot discovery.** Open a fresh session at the project root. Check that `.claude/skills/prepare-brand-kit/SKILL.md` opens the same file as `.agents/skills/prepare-brand-kit/SKILL.md`. ZIP extraction and some Windows Git configurations can turn links into plain text files. If that happens, use a Git checkout with symbolic link support enabled. On Windows, enable Developer Mode if permitted and clone with `git clone -c core.symlinks=true https://github.com/schriewer/present.git`.
 
-If the skill is missing, check the selected agent, open the workspace root and start a fresh chat. Check that the folder name is not nested twice. As a fallback, attach the skill instructions, template and relevant guides and ask the agent to read them first.
+## Work with brand kits
+
+The examples use `$` for Codex. Replace the leading `$` with `/` for Claude Code or GitHub Copilot. The brand kit, poster and review skills prompt for missing inputs.
+
+| Example request | Result |
+| --- | --- |
+| `$prepare-brand-kit Create North Europe from guidelines/ and the attached Confluence link.` | Creates a reusable kit under `brand-kits/north-europe/`. Websites, HTML files, uploads and local folders can be combined. Private pages require access or an export. |
+| `$update-brand-kit Check north-europe.` | Revisits recorded sources and reports changes or inaccessible material. Only that kit can change. |
+| `$offline-html-slides Use north-europe and brief.md to create launch.html for a 10-minute talk.` | Embeds the saved brand in a new offline deck. |
+| `$review-presentations Check launch.html against north-europe.` | Fixes branding in that file in place. Add “review only” for findings without edits. |
+| `$prepare-poster Use north-europe and brief.md for an A2 landscape launch poster.` | Creates a single-page poster. The default is printable offline HTML in A3 portrait. |
+
+“Latest” means the current saved kit. Run `$update-brand-kit` first to check for changes upstream. Keep [kit files and source records](.agents/skills/prepare-brand-kit/references/kit.md) in a workspace suitable for company material. Check what Git will include before sharing.
 
 ## Example prompts
 
 Use the prefix for your chat. Replace example filenames with your own sources or attach them to the conversation.
 
-**Copilot · Create a decision brief**
+**Claude Code or Copilot · Create a decision brief**
 
 ```text
 /offline-html-slides Create pilot.html for a 10-minute steering committee
@@ -54,7 +75,7 @@ an inline SVG diagram with labeled arrows and a code walkthrough.
 Localize all controls. Include shareable speaker notes and slide timings.
 ```
 
-**Either agent · Revise and verify** — select the skill first, then paste this request.
+**Any agent · Revise and verify** — select the skill first, then paste this request.
 
 ```text
 Revise pilot.html and save the result as pilot-v2.html. Keep the original
